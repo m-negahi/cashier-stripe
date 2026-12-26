@@ -198,6 +198,35 @@ class InvoiceLineItemTest extends TestCase
         $this->assertSame('$0.91', $item->unitAmountExcludingTax());
     }
 
+    public function test_unit_amount_excluding_tax_with_inclusive_tax_and_zero_quantity()
+    {
+        $customer = new User();
+        $customer->stripe_id = 'foo';
+
+        $stripeInvoice = new StripeInvoice();
+        $stripeInvoice->customer = 'foo';
+
+        $invoice = new Invoice($customer, $stripeInvoice);
+
+        $stripeInvoiceLineItem = StripeInvoiceLineItem::constructFrom([
+            'currency' => 'usd',
+            'quantity' => 0,
+            'taxes' => [
+                [
+                    'type' => 'tax_rate_details',
+                    'amount' => 0,
+                    'tax_behavior' => 'inclusive',
+                    'taxable_amount' => 0,
+                    'tax_rate_details' => ['tax_rate' => 'txr_test'],
+                ],
+            ],
+        ]);
+
+        $item = new InvoiceLineItem($invoice, $stripeInvoiceLineItem);
+
+        $this->assertSame('$0.00', $item->unitAmountExcludingTax());
+    }
+
     public function test_price_uses_expanded_object_when_available()
     {
         $customer = new User();
