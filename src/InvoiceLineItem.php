@@ -91,9 +91,7 @@ class InvoiceLineItem implements Arrayable, Jsonable, JsonSerializable
      */
     public function formattedUnitAmount(): string
     {
-        $unitAmount = $this->unitAmount();
-
-        return $unitAmount ? $this->formatAmount($unitAmount) : '$0.00';
+        return $this->formatAmount($this->unitAmount() ?? 0);
     }
 
     /**
