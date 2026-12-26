@@ -49,7 +49,7 @@ class InvoiceLineItem implements Arrayable, Jsonable, JsonSerializable
             ->first(fn (object $tax) => ($tax->tax_behavior ?? null) === 'inclusive');
 
         if ($inclusiveTax !== null) {
-            $quantity = (int) ($this->item->quantity ?? 1);
+            $quantity = (int) ($this->item->quantity ?? 1) ?: 1;
 
             return $this->formatAmount((int) round($inclusiveTax->taxable_amount / $quantity));
         }
