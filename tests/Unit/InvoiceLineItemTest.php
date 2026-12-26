@@ -198,6 +198,31 @@ class InvoiceLineItemTest extends TestCase
         $this->assertSame('$0.91', $item->unitAmountExcludingTax());
     }
 
+    public function test_formatted_unit_amount_uses_the_currency_when_the_amount_is_zero()
+    {
+        Cashier::formatCurrencyUsing(fn ($amount, $currency) => number_format($amount / 100, 2).' '.strtoupper($currency));
+
+        $customer = new User();
+        $customer->stripe_id = 'foo';
+
+        $stripeInvoice = new StripeInvoice();
+        $stripeInvoice->customer = 'foo';
+
+        $invoice = new Invoice($customer, $stripeInvoice);
+
+        $stripeInvoiceLineItem = StripeInvoiceLineItem::constructFrom([
+            'currency' => 'eur',
+            'pricing' => [
+                'type' => 'price_details',
+                'unit_amount_decimal' => '0',
+            ],
+        ]);
+
+        $item = new InvoiceLineItem($invoice, $stripeInvoiceLineItem);
+
+        $this->assertSame('0.00 EUR', $item->formattedUnitAmount());
+    }
+
     public function test_price_uses_expanded_object_when_available()
     {
         $customer = new User();
