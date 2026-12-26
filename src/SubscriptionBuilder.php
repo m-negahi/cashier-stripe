@@ -165,7 +165,9 @@ class SubscriptionBuilder
             $price = Arr::first($this->items)['price'];
         }
 
-        return $this->price($price, $quantity);
+        return $this->price(
+            Arr::except($this->items[$price] ?? ['price' => $price], 'quantity'), $quantity
+        );
     }
 
     /**
