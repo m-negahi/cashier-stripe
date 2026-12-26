@@ -41,6 +41,19 @@ class SubscriptionBuilderTest extends TestCase
         ], $builder->getItems());
     }
 
+    public function test_quantity_keeps_the_other_options_of_the_price()
+    {
+        $builder = new SubscriptionBuilder(new User, 'default', [
+            ['price' => 'price_foo', 'metadata' => ['seat' => 'admin']],
+        ]);
+
+        $builder->quantity(5);
+
+        $this->assertSame([
+            'price_foo' => ['price' => 'price_foo', 'metadata' => ['seat' => 'admin'], 'quantity' => 5],
+        ], $builder->getItems());
+    }
+
     public function test_quantity_without_price_and_no_items_throws_exception()
     {
         $this->expectException(\InvalidArgumentException::class);
